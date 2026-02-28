@@ -14,6 +14,8 @@ interface ThemeContextType {
         inputBg: string;
         tabBar: string;
         tabInactive: string;
+        primary: string;
+        secondary: string;
     };
 }
 
@@ -26,6 +28,8 @@ const lightColors = {
     inputBg: "#FFFFFF",
     tabBar: "#FFFFFF",
     tabInactive: "gray",
+    primary: "#283862",
+    secondary: "#c23535",
 };
 
 const darkColors = {
@@ -37,6 +41,8 @@ const darkColors = {
     inputBg: "#374151",
     tabBar: "#1F2937",
     tabInactive: "#6B7280",
+    primary: "#3B82F6",
+    secondary: "#c23535",
 };
 
 const THEME_STORAGE_KEY = 'app_theme_dark_mode';

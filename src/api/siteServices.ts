@@ -45,5 +45,11 @@ export const siteService = {
     getGeneralSettings: async () => {
         const response = await axiosInstance.get('/site/settings/general');
         return response.data;
+    },
+
+    // Reviews
+    getReviews: async () => {
+        const response = await axiosInstance.get('/review');
+        return response.data;
     }
 };

@@ -3,7 +3,7 @@ import { useAuthStore } from "@/src/store/useAuthStore";
 import { Ionicons } from "@expo/vector-icons";
 import { DrawerContentScrollView } from "@react-navigation/drawer";
 import { usePathname, useRouter } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import { Alert, Image, Text, TouchableOpacity, View } from "react-native";
 
 export default function CustomDrawerContent(props: any) {
@@ -51,6 +51,36 @@ export default function CustomDrawerContent(props: any) {
         </TouchableOpacity>
     );
 
+    const getInitials = (name: string) => {
+        if (!name || name === "User" || name === "Guest" || name === "Premium Member") return "";
+        return name.trim().charAt(0).toUpperCase();
+    };
+
+    const [imageError, setImageError] = useState(false);
+    const avatarSource = user?.avatar ? (user.avatar.startsWith('http') ? user.avatar : `https://api.roomintel.com/uploads/${user.avatar}`) : null;
+
+    const renderPlaceholder = () => {
+        const initials = getInitials(user?.name || "");
+        return (
+            <View
+                className="w-[60px] h-[60px] rounded-[30px] border-2 items-center justify-center"
+                style={{
+                    backgroundColor: colors.card,
+                    borderColor: colors.primary
+                }}
+            >
+                {initials ? (
+                    <Text
+                        className="text-2xl font-black"
+                        style={{ color: colors.primary }}
+                    >{initials}</Text>
+                ) : (
+                    <Ionicons name="person" size={28} color={colors.primary} />
+                )}
+            </View>
+        );
+    };
+
     return (
         <View className="flex-1" style={{ backgroundColor: colors.bg }}>
             <DrawerContentScrollView {...props} contentContainerStyle={{ paddingTop: 0 }}>
@@ -78,10 +108,13 @@ export default function CustomDrawerContent(props: any) {
                     </View>
 
                     <View className="flex-col items-center gap-4">
-                        <Image
-                            source={{ uri: user?.avatar || "https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" }}
-                            className="w-[60px] h-[60px] rounded-[30px] border-2 border-white"
-                        />
+                        {avatarSource && !imageError ? (
+                            <Image
+                                source={{ uri: avatarSource }}
+                                className="w-[60px] h-[60px] rounded-[30px] border-2 border-white"
+                                onError={() => setImageError(true)}
+                            />
+                        ) : renderPlaceholder()}
                         <View className="items-center">
                             <Text className="text-lg font-extrabold text-white" numberOfLines={1}>
                                 {user?.name || "Rahul R"}

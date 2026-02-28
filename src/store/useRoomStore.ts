@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { siteService } from '@/api/siteService';
+import { siteService } from '../api/siteServices';
 
 export interface Room {
     _id: string;
@@ -11,7 +11,7 @@ export interface Room {
     adults: number;
     maxAdults: number;
     maxChildren: number;
-   
+
     baseAdults: number;
     bookedDates: string[];
     baseChildren: number;
@@ -45,7 +45,7 @@ export const useRoomStore = create<RoomState>((set) => ({
         set({ loading: true, error: null });
         try {
             const res = await siteService.getRooms();
-            if (res.status === undefined || res.status || res.success) { 
+            if (res.status === undefined || res.status || res.success) {
                 set({ rooms: res.data || [], loading: false });
             } else {
                 set({ error: res.message || 'Failed to fetch rooms', loading: false });

@@ -14,12 +14,12 @@ const Footer = ({ onScrollToTop }: FooterProps) => {
     const [email, setEmail] = useState('');
 
     const galleryImages = [
-        require('@/assets/image/gallery/image-1.avif'),
-        require('@/assets/image/gallery/image-2.jpg'),
-        require('@/assets/image/gallery/image-3.jpg'),
-        require('@/assets/image/rooms/room-1.jpg'),
-        require('@/assets/image/rooms/room-2.jpg'),
-        require('@/assets/image/rooms/room-3.jpg'),
+        require('@/assets/images/gallery/image-1.avif'),
+        require('@/assets/images/gallery/image-2.jpg'),
+        require('@/assets/images/gallery/image-3.jpg'),
+        require('@/assets/images/rooms/room-1.jpg'),
+        require('@/assets/images/rooms/room-2.jpg'),
+        require('@/assets/images/rooms/room-3.jpg'),
     ];
 
     const quickLinks = [
@@ -30,7 +30,7 @@ const Footer = ({ onScrollToTop }: FooterProps) => {
     ];
 
     return (
-        <View className="py-10 px-6" style={{ backgroundColor: '#0A0F1A' }}>
+        <View className="py-10 px-6" style={{ backgroundColor: colors.card }}>
             {/* Gallery Grid */}
             <View className="flex-row flex-wrap justify-between mb-12">
                 {galleryImages.map((img, index) => (
@@ -80,10 +80,10 @@ const Footer = ({ onScrollToTop }: FooterProps) => {
                 <Text className="text-2xl font-serif font-bold mb-4 leading-8" style={{ color: colors.text }}>
                     Sign up for our newsletter to receive special offers, news and events.
                 </Text>
-                <View className="flex-row items-center border rounded-lg h-14 px-4" style={{ backgroundColor: isDarkMode ? "#0F172A" : "#FFFFFF", borderColor: colors.border }}>
+                <View className="flex-row items-center border rounded-lg h-14 px-4" style={{ backgroundColor: colors.inputBg, borderColor: colors.border }}>
                     <TextInput
                         placeholder="Enter your email address"
-                        placeholderTextColor={isDarkMode ? "#475569" : "#94A3B8"}
+                        placeholderTextColor={colors.textSecondary}
                         value={email}
                         onChangeText={setEmail}
                         className="flex-1"
@@ -99,15 +99,14 @@ const Footer = ({ onScrollToTop }: FooterProps) => {
 
             {/* Footer Bottom */}
             <View className="pt-8 border-t flex-row justify-between items-center" style={{ borderColor: colors.border }}>
-
-
                 <Text className="text-xs text-center flex-1 px-4" style={{ color: colors.textSecondary }}>
                     © Copyright Room Intel. All right reserved.
                 </Text>
 
                 <TouchableOpacity
                     onPress={onScrollToTop}
-                    className="w-10 h-10 rounded-full items-center justify-center bg-blue-600"
+                    className="w-10 h-10 rounded-full items-center justify-center "
+                    style={{ backgroundColor: colors.secondary }}
                 >
                     <Ionicons name="arrow-up" size={20} color="white" />
                 </TouchableOpacity>

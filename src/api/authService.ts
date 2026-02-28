@@ -23,6 +23,36 @@ export const authService = {
         const response = await axiosInstance.post('/site/auth/login', data);
         return response.data;
     },
+    updateProfile: async (data: any) => {
+        // Check if we are uploading any files
+        const hasFiles = data.avatar || data.cover;
+
+        if (!hasFiles) {
+            // Send as JSON if no files
+            const response = await axiosInstance.patch('/site/auth/update-profile', data);
+            return response.data;
+        }
+
+        // Send as FormData if files are present
+        const formData = new FormData();
+        Object.keys(data).forEach(key => {
+            if (data[key] !== undefined && data[key] !== null) {
+                // For files, we need special handling if they are objects
+                if ((key === 'avatar' || key === 'cover') && typeof data[key] === 'object' && data[key].uri) {
+                    formData.append(key, data[key]);
+                } else {
+                    formData.append(key, data[key]);
+                }
+            }
+        });
+
+        const response = await axiosInstance.patch('/site/auth/update-profile', formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+        return response.data;
+    },
 
     logout: async () => {
         await AsyncStorage.removeItem('token');

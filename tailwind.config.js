@@ -9,8 +9,8 @@ module.exports = {
         expressa: ["Expressa-Serial"],
       },
       colors: {
-        primary: "#0A1B56",
-        secondary: "#F1510C",
+        primary: "#283862",
+        secondary: "#c23535",
         background: "#F9FAFB",
         card: "#FFFFFF",
         text: "#111827",

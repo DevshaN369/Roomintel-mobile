@@ -1,21 +1,94 @@
 import { useTheme } from "@/constants/ThemeContext";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
-import { Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Animated, LayoutChangeEvent, Modal, PanResponder, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { useCurrency } from "../../hooks/useCurrency";
 
 interface FilterSidebarProps {
     isVisible: boolean;
     onClose: () => void;
+    onApply: (filters: {
+        categories: string[];
+        sizes: string[];
+        beds: string[];
+        adults: string[];
+        maxPrice: number;
+    }) => void;
+    initialFilters?: {
+        categories: string[];
+        sizes: string[];
+        beds: string[];
+        adults: string[];
+        maxPrice: number;
+    };
 }
 
-export default function FilterSidebar({ isVisible, onClose }: FilterSidebarProps) {
+const MAX_PRICE_LIMIT = 10000;
+
+export default function FilterSidebar({ isVisible, onClose, onApply, initialFilters }: FilterSidebarProps) {
     const { colors, isDarkMode } = useTheme();
+    const { formatPrice } = useCurrency();
 
     // State for filters
-    const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-    const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
-    const [selectedBeds, setSelectedBeds] = useState<string[]>([]);
-    const [selectedAdults, setSelectedAdults] = useState<string[]>([]);
+    const [selectedCategories, setSelectedCategories] = useState<string[]>(initialFilters?.categories || []);
+    const [selectedSizes, setSelectedSizes] = useState<string[]>(initialFilters?.sizes || []);
+    const [selectedBeds, setSelectedBeds] = useState<string[]>(initialFilters?.beds || []);
+    const [selectedAdults, setSelectedAdults] = useState<string[]>(initialFilters?.adults || []);
+    const [maxPrice, setMaxPrice] = useState<number>(initialFilters?.maxPrice || MAX_PRICE_LIMIT);
+
+    // Slider logic
+    const sliderWidth = useRef(1);
+    const containerX = useRef(0);
+    const thumbPos = useRef(new Animated.Value(0)).current;
+
+    useEffect(() => {
+        if (sliderWidth.current > 1) {
+            const initialPos = (maxPrice / MAX_PRICE_LIMIT) * sliderWidth.current;
+            thumbPos.setValue(initialPos);
+        }
+    }, [isVisible, maxPrice]);
+
+    const panResponder = useRef(
+        PanResponder.create({
+            onStartShouldSetPanResponder: () => true,
+            onMoveShouldSetPanResponder: () => true,
+            onPanResponderGrant: (evt, gestureState) => {
+                const x = gestureState.x0 - containerX.current;
+                updateSlider(x);
+            },
+            onPanResponderMove: (evt, gestureState) => {
+                const x = gestureState.moveX - containerX.current;
+                updateSlider(x);
+            },
+            onPanResponderRelease: () => { }
+        })
+    ).current;
+
+    const updateSlider = (x: number) => {
+        let newX = x;
+        if (newX < 0) newX = 0;
+        if (newX > sliderWidth.current) newX = sliderWidth.current;
+
+        thumbPos.setValue(newX);
+        const newPrice = Math.round((newX / sliderWidth.current) * MAX_PRICE_LIMIT);
+        setMaxPrice(newPrice);
+    };
+
+    const containerRef = useRef<View>(null);
+
+    const onSliderLayout = (event: LayoutChangeEvent) => {
+        const { width } = event.nativeEvent.layout;
+        sliderWidth.current = width;
+
+        // Measure absolute X to handle moveX correctly
+        setTimeout(() => {
+            containerRef.current?.measure((x, y, w, h, pageX) => {
+                containerX.current = pageX;
+                const initialPos = (maxPrice / MAX_PRICE_LIMIT) * width;
+                thumbPos.setValue(initialPos);
+            });
+        }, 100);
+    };
 
     const toggleFilter = (list: string[], setList: React.Dispatch<React.SetStateAction<string[]>>, item: string) => {
         if (list.includes(item)) {
@@ -30,6 +103,18 @@ export default function FilterSidebar({ isVisible, onClose }: FilterSidebarProps
         setSelectedSizes([]);
         setSelectedBeds([]);
         setSelectedAdults([]);
+        setMaxPrice(MAX_PRICE_LIMIT);
+    };
+
+    const handleApply = () => {
+        onApply({
+            categories: selectedCategories,
+            sizes: selectedSizes,
+            beds: selectedBeds,
+            adults: selectedAdults,
+            maxPrice: maxPrice
+        });
+        onClose();
     };
 
     const FilterSection = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -58,8 +143,8 @@ export default function FilterSidebar({ isVisible, onClose }: FilterSidebarProps
     return (
         <Modal
             visible={isVisible}
-            animationType="none"
             transparent={true}
+            animationType="none"
             onRequestClose={onClose}
         >
             <View className="flex-1 flex-row">
@@ -84,12 +169,54 @@ export default function FilterSidebar({ isVisible, onClose }: FilterSidebarProps
                         </View>
 
                         <ScrollView showsVerticalScrollIndicator={false} className="flex-1">
-                            <FilterSection title="Price">
-                                <View className="h-1 bg-[#E2E8F0] w-full rounded-full relative mb-4" style={{ backgroundColor: isDarkMode ? "#334155" : "#E2E8F0" }}>
-                                    <View className="absolute h-1 bg-[#C83737] left-0 right-1/4 rounded-full" />
-                                    <View className="absolute -top-2.5 right-1/4 w-6 h-6 rounded-full bg-white border-2 border-[#E2E8F0] shadow-sm" style={{ backgroundColor: isDarkMode ? "#1E293B" : "white", borderColor: isDarkMode ? "#475569" : "#E2E8F0" }} />
+                            <FilterSection title="Price Range">
+                                <View
+                                    ref={containerRef}
+                                    onLayout={onSliderLayout}
+                                    className="h-12 justify-center relative mb-2 mt-4"
+                                >
+                                    {/* Track (Background) */}
+                                    <View
+                                        className="h-1 w-full rounded-full"
+                                        style={{ backgroundColor: isDarkMode ? "#334155" : "#E2E8F0" }}
+                                    />
+
+                                    {/* Progress (Active color) */}
+                                    <Animated.View
+                                        className="absolute h-1 bg-[#C83737] left-0 rounded-full"
+                                        style={{ width: thumbPos }}
+                                    />
+
+                                    {/* Thumb (Visual portion) */}
+                                    <Animated.View
+                                        pointerEvents="none"
+                                        className="absolute w-8 h-8 rounded-full bg-white border-2 border-[#C83737] shadow-2xl items-center justify-center"
+                                        style={{
+                                            left: thumbPos,
+                                            top: '50%',
+                                            marginTop: -16,
+                                            transform: [{ translateX: -16 }]
+                                        }}
+                                    >
+                                        <View className="w-2 h-2 rounded-full bg-[#C83737]" />
+                                    </Animated.View>
+
+                                    {/* Interaction Layer (Captures gestures) */}
+                                    <View
+                                        {...panResponder.panHandlers}
+                                        className="absolute inset-0 bg-transparent"
+                                    />
                                 </View>
-                                <Text className="text-[#64748B] text-sm font-medium" style={{ color: isDarkMode ? "#94A3B8" : "#64748B" }}>₹0 - ₹100000</Text>
+                                <View className="flex-row justify-between items-center mt-2">
+                                    <View>
+                                        <Text className="text-[10px] uppercase font-bold text-[#64748B]" style={{ color: colors.textSecondary }}>Minimum</Text>
+                                        <Text className="text-sm font-bold" style={{ color: colors.text }}>{formatPrice(0)}</Text>
+                                    </View>
+                                    <View className="items-end">
+                                        <Text className="text-[10px] uppercase font-bold text-[#64748B]" style={{ color: colors.textSecondary }}>Maximum</Text>
+                                        <Text className="text-lg font-black text-[#C83737]">{formatPrice(maxPrice)}</Text>
+                                    </View>
+                                </View>
                             </FilterSection>
 
                             <FilterSection title="Category">
@@ -143,7 +270,7 @@ export default function FilterSidebar({ isVisible, onClose }: FilterSidebarProps
                             </TouchableOpacity>
                             <TouchableOpacity
                                 className="flex-1 py-4 rounded-lg bg-[#C83737] items-center"
-                                onPress={onClose}
+                                onPress={handleApply}
                             >
                                 <Text className="font-bold uppercase tracking-widest text-white">Apply</Text>
                             </TouchableOpacity>

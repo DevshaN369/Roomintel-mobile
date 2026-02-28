@@ -2,7 +2,7 @@
 "use client";
 
 import { create } from "zustand";
-import { myWishListService } from "@/api/wishListService";
+import { myWishListService } from "@/src/api/wishListService";
 import { useAuthStore } from "./useAuthStore";
 
 

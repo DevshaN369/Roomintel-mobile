@@ -1,5 +1,5 @@
+import { siteService } from '@/src/api/siteServices';
 import { create } from 'zustand';
-import { siteService } from '@/api/siteService';
 
 interface Settings {
     siteName: string;

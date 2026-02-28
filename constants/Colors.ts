@@ -1,7 +1,7 @@
 export const Colors = {
     light: {
-        primary: "#0A1B56", // Navy Blue
-        secondary: "#F1510C", // Vibrant Orange
+        primary: "#283862", // Navy Blue
+        secondary: "#c23535", // Vibrant Orange
         background: "#F9FAFB", // Gray-50
         card: "#FFFFFF",
         text: "#111827", // Gray-900
@@ -13,7 +13,7 @@ export const Colors = {
     },
     dark: {
         primary: "#3B82F6", // Blue-500
-        secondary: "#F1510C", // Vibrant Orange
+        secondary: "#c23535", // Vibrant Orange
         background: "#111827", // Gray-900
         card: "#1F2937", // Gray-800
         text: "#F9FAFB", // Gray-50

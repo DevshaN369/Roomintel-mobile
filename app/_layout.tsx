@@ -1,5 +1,5 @@
 import { useFonts } from "expo-font";
-import { Stack, useRouter } from "expo-router";
+import { Stack, useRootNavigationState, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -16,16 +16,27 @@ function AppLayout() {
   const { isDarkMode } = useTheme();
   const { isLoggedIn, loadFromStorage, loading } = useAuthStore();
   const router = useRouter();
+  const segments = useSegments();
+  const navigationState = useRootNavigationState();
 
   useEffect(() => {
     loadFromStorage();
   }, []);
 
   useEffect(() => {
-    if (!loading && isLoggedIn) {
+    // Wait for the navigation to be ready
+    if (loading || !navigationState?.key) return;
+
+    const inAuthGroup = segments[0] === 'auth';
+
+    if (isLoggedIn && (inAuthGroup || segments.length < 1)) {
+      // Direct to private area if logged in but still in auth screens or on landing
       router.replace("/(drawer)/(tabs)");
+    } else if (!isLoggedIn && !inAuthGroup && segments.length > 0) {
+      // Direct to sign-in if not logged in and not on an auth screen
+      router.replace("/auth/sign-in");
     }
-  }, [isLoggedIn, loading]);
+  }, [isLoggedIn, loading, segments, navigationState?.key]);
 
   return (
     <>

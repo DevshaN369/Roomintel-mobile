@@ -1,6 +1,6 @@
 // src/store/useContactUsStore.ts
+import { contactService } from '@/src/api/contactService';
 import { create } from 'zustand';
-import { contactService } from '@/api/contactService';
 
 interface ContactInfo {
   companyName: string;

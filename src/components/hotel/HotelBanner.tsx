@@ -1,8 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import { Dimensions, FlatList, Image, NativeScrollEvent, NativeSyntheticEvent, TouchableOpacity, View } from "react-native";
+import ShareModal from "../common/ShareModal";
 
 const { width } = Dimensions.get("window");
 
@@ -13,6 +14,10 @@ interface HotelBannerProps {
     onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
     scrollToImage: (index: number) => void;
     isDarkMode: boolean;
+    isWishlisted?: boolean;
+    onWishlistPress?: () => void;
+    roomId?: string;
+    roomTitle?: string;
 }
 
 const HotelBanner: React.FC<HotelBannerProps> = ({
@@ -21,9 +26,14 @@ const HotelBanner: React.FC<HotelBannerProps> = ({
     activeSlide,
     onScroll,
     scrollToImage,
-    isDarkMode
+    isDarkMode,
+    isWishlisted = false,
+    onWishlistPress,
+    roomId,
+    roomTitle
 }) => {
     const router = useRouter();
+    const [isShareVisible, setIsShareVisible] = useState(false);
 
     return (
         <View className="relative">
@@ -52,7 +62,7 @@ const HotelBanner: React.FC<HotelBannerProps> = ({
 
             {/* Back Button */}
             <TouchableOpacity
-                onPress={() => router.canGoBack() ? router.back() : router.replace("/(tabs)")}
+                onPress={() => router.canGoBack() ? router.back() : router.replace("/(drawer)/(tabs)")}
                 className="absolute top-12 left-6 p-2.5 rounded-full"
                 style={{ backgroundColor: "rgba(0,0,0,0.3)" }}
             >
@@ -61,11 +71,23 @@ const HotelBanner: React.FC<HotelBannerProps> = ({
 
             {/* Share & Wishlist */}
             <View className="absolute top-12 right-6 flex-row space-x-3">
-                <TouchableOpacity className="p-2.5 rounded-full" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
-                    <Ionicons name="share-outline" size={22} color="white" />
+                <TouchableOpacity
+                    onPress={() => setIsShareVisible(true)}
+                    className="p-2.5 rounded-full"
+                    style={{ backgroundColor: "rgba(0,0,0,0.3)" }}
+                >
+                    <Ionicons name="share-social-outline" size={22} color="white" />
                 </TouchableOpacity>
-                <TouchableOpacity className="p-2.5 rounded-full ml-3" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
-                    <Ionicons name="heart-outline" size={22} color="white" />
+                <TouchableOpacity
+                    onPress={onWishlistPress}
+                    className="p-2.5 rounded-full ml-3"
+                    style={{ backgroundColor: "rgba(0,0,0,0.3)" }}
+                >
+                    <Ionicons
+                        name={isWishlisted ? "heart" : "heart-outline"}
+                        size={22}
+                        color={isWishlisted ? "#C83737" : "white"}
+                    />
                 </TouchableOpacity>
             </View>
 
@@ -109,8 +131,18 @@ const HotelBanner: React.FC<HotelBannerProps> = ({
                     ))}
                 </View>
             )}
+
+            <ShareModal
+                isVisible={isShareVisible}
+                onClose={() => setIsShareVisible(false)}
+                roomId={roomId}
+                roomTitle={roomTitle}
+                isDarkMode={isDarkMode}
+            />
         </View>
     );
 };
 
 export default HotelBanner;
+
+

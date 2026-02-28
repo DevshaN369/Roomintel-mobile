@@ -17,6 +17,7 @@ interface AuthState {
     logout: () => Promise<void>;
     loadFromStorage: () => Promise<void>;
     updateUser: (user: User) => Promise<void>;
+    updateProfile: (data: any) => Promise<void>;
     forgotPassword: (email: string) => Promise<void>;
     resetPassword: (token: string, password: string) => Promise<void>;
     clearError: () => void;
@@ -134,6 +135,26 @@ export const useAuthStore = create<AuthState>((set) => ({
     updateUser: async (user) => {
         await AsyncStorage.setItem("user", JSON.stringify(user));
         set({ user });
+    },
+
+    updateProfile: async (data: any) => {
+        set({ loading: true, error: null });
+        try {
+            const response = await authService.updateProfile(data);
+            const user = response?.data || response?.user;
+            if (user) {
+                await AsyncStorage.setItem("user", JSON.stringify(user));
+                set({ user, loading: false });
+            } else {
+                set({ loading: false });
+            }
+        } catch (error: any) {
+            set({
+                error: error?.response?.data?.message || error.message || "Profile update failed",
+                loading: false
+            });
+            throw error;
+        }
     },
 
     forgotPassword: async (email: string) => {
